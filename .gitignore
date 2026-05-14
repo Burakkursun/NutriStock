@@ -1,0 +1,13 @@
+# Visual Studio geçici dosyaları (Hata veren kilitli dosyalar)
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+
+# Node.js (Yüklenmesi gereksiz büyük klasörler)
+node_modules/
+
+# Senin yedeklerin (Bunları da yüklemeyelim)
+app_yedek/
+app_yedek2/

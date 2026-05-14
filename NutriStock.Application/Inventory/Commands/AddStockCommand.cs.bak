@@ -1,0 +1,109 @@
+using MediatR;
+using NutriStock.Domain.Entities;
+using NutriStock.Application.Interfaces;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+
+namespace NutriStock.Application.Inventory.Commands
+{
+    public class AddStockCommand : IRequest<int>
+    {
+        public string Barcode { get; set; }
+        public string Name { get; set; }
+        public double Quantity { get; set; }
+        public string Unit { get; set; }
+        public DateTime? ExpirationDate { get; set; }
+        public string Location { get; set; }
+    }
+
+    public class AddStockCommandHandler : IRequestHandler<AddStockCommand, int>
+    {
+        private readonly IApplicationDbContext _dbContext;
+
+        public AddStockCommandHandler(IApplicationDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<int> Handle(AddStockCommand request, CancellationToken cancellationToken)
+        {
+            // 1. Konum hazýrlýðý
+            var finalLocation = string.IsNullOrWhiteSpace(request.Location) ? "Genel" : request.Location;
+
+            // 2. Ürün Kontrolü
+            var product = await _dbContext.Products.FirstOrDefaultAsync(p => p.Barcode == request.Barcode, cancellationToken);
+
+            if (product == null)
+            {
+                product = new Product
+                {
+                    Id = Guid.NewGuid(),
+                    Barcode = request.Barcode,
+                    Name = request.Name,
+                    Location = finalLocation,
+                    CreatedAt = DateTime.UtcNow,
+                    // Mobilden gelen Unit string'ini Enum'a çeviriyoruz
+                    Unit = Enum.TryParse<NutriStock.Domain.Enums.Unit>(request.Unit, true, out var parsedUnit) ? parsedUnit : NutriStock.Domain.Enums.Unit.Piece,
+                    MinStockLevel = 5
+                };
+                _dbContext.Products.Add(product);
+                // KRÝTÝK: Stoðu eklemeden önce ÜRÜNÜ kaydetmeliyiz (Anti'nin uyarýsý)
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+            else if (product.Location != finalLocation)
+            {
+                product.Location = finalLocation;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            // 3. Depo (Warehouse) Kontrolü
+            var warehouse = await _dbContext.Warehouses.FirstOrDefaultAsync(cancellationToken);
+            if (warehouse == null)
+            {
+                warehouse = new Warehouse
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Ana Depo",
+                    TempType = NutriStock.Domain.Enums.TempType.Dry
+                };
+                _dbContext.Warehouses.Add(warehouse);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            // 4. Raf (Shelf) Kontrolü
+            var shelf = await _dbContext.Shelves.FirstOrDefaultAsync(s => s.ShelfCode == finalLocation, cancellationToken);
+            if (shelf == null)
+            {
+                shelf = new Shelf
+                {
+                    Id = Guid.NewGuid(),
+                    ShelfCode = finalLocation,
+                    WarehouseId = warehouse.Id
+                };
+                _dbContext.Shelves.Add(shelf);
+                // KRÝTÝK: Stoðu eklemeden önce RAFI kaydetmeliyiz
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            // 5. Stok (StockBatch) Kaydý
+            var batch = new StockBatch
+            {
+                Id = Guid.NewGuid(),
+                ProductId = product.Id,
+                ShelfId = shelf.Id,
+                Quantity = (decimal)request.Quantity,
+                ExpirationDate = request.ExpirationDate ?? DateTime.UtcNow.AddDays(30),
+                ReceivedDate = DateTime.UtcNow
+            };
+
+            _dbContext.StockBatches.Add(batch);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            // Geriye id'nin hashcode'unu dönüyoruz (int beklediði için)
+            return product.Id.GetHashCode();
+        }
+    }
+}

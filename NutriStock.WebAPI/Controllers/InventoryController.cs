@@ -18,11 +18,31 @@ namespace NutriStock.WebAPI.Controllers
             _mediator = mediator;
         }
 
-        // 1. TÜM ENVANTERİ GETİR — GET /api/Inventory
+        // 1. ENVANTER LİSTESİ — GET /api/Inventory
+        // Sprint 5C: query string ile search + filter + pagination.
+        //   ?search=elma&page=1&pageSize=30&lowStockOnly=false
+        //   &expiringWithinDays=7&shelfCode=A-1&sortBy=name&sortDir=asc
+        // Hepsi opsiyonel; verilmezse Page=1, PageSize=30, sıralama=name asc.
         [HttpGet]
-        public async Task<IActionResult> GetInventory()
+        public async Task<IActionResult> GetInventory(
+            [FromQuery] string? search = null,
+            [FromQuery] bool lowStockOnly = false,
+            [FromQuery] int? expiringWithinDays = null,
+            [FromQuery] string? shelfCode = null,
+            [FromQuery] string? sortBy = null,
+            [FromQuery] string? sortDir = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 30)
         {
-            var result = await _mediator.Send(new GetInventoryQuery());
+            var result = await _mediator.Send(new GetInventoryQuery(
+                search,
+                lowStockOnly,
+                expiringWithinDays,
+                shelfCode,
+                sortBy,
+                sortDir,
+                page,
+                pageSize));
             return Ok(result);
         }
 

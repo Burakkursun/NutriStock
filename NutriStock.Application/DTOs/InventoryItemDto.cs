@@ -29,6 +29,22 @@ public class InventoryItemDto
     public string WarehouseName { get; set; } = string.Empty;
     public string ShelfCode { get; set; } = string.Empty;
     public int BatchCount { get; set; }
+
+    // ─── Sprint 8: mechanical / industrial catalogue fields ───
+    // All optional. Returned as empty strings (not null) so the mobile UI
+    // can render conditionally with simple truthy checks.
+    public decimal MinStockLevel { get; set; }
+    public string? Sku           { get; set; }
+    public string? Brand         { get; set; }
+    public string? Category      { get; set; }
+    public string? Subcategory   { get; set; }
+    public string? MaterialType  { get; set; }
+    public string? Specification { get; set; }
+    public string? Description   { get; set; }
+
+    // ─── Faz 1 (Sprint 1C): ürün fotoğrafı ───
+    // true → istemci GET /api/Inventory/{id}/image ile görüntüyü çeker.
+    public bool HasImage { get; set; }
 }
 
 /// <summary>
@@ -39,4 +55,9 @@ public class LocationDto
 {
     public string ShelfCode { get; set; } = string.Empty;
     public string WarehouseName { get; set; } = string.Empty;
+
+    // ─── Faz 1 (Sprint 1B): kimlikler — transfer/stok girişi seçicileri
+    // ID ile çalışır; eski istemciler bu alanları görmezden gelir.
+    public Guid ShelfId { get; set; }
+    public Guid WarehouseId { get; set; }
 }

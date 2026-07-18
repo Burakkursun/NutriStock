@@ -15,6 +15,9 @@ public static class DependencyInjection
         services.AddMediatR(cfg => {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            // Faz 1 (Sprint 1D): audit, validation'dan SONRA (handler'a en
+            // yakın) — log yalnız gerçekten yürütülen komutları anlatır.
+            cfg.AddOpenBehavior(typeof(AuditBehavior<,>));
         });
 
         return services;

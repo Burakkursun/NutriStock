@@ -36,7 +36,10 @@ public class GetLocationsQueryHandler : IRequestHandler<GetLocationsQuery, List<
             .Select(s => new LocationDto
             {
                 ShelfCode = s.ShelfCode ?? string.Empty,
-                WarehouseName = s.Warehouse != null ? s.Warehouse.Name : string.Empty
+                WarehouseName = s.Warehouse != null ? s.Warehouse.Name : string.Empty,
+                // Faz 1: transfer/giriş seçicileri ID ile çalışır.
+                ShelfId = s.Id,
+                WarehouseId = s.WarehouseId
             })
             .Where(l => !string.IsNullOrWhiteSpace(l.ShelfCode))
             .GroupBy(l => new { l.ShelfCode, l.WarehouseName })

@@ -5,7 +5,7 @@ import axios from 'axios';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-const API_URL = 'http://192.168.1.10:5175/api/Inventory';
+const API_URL = 'http://192.168.1.12:5175/api/Inventory';
 
 export default function App() {
     const [inventory, setInventory] = useState([]);

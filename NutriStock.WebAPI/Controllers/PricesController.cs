@@ -1,11 +1,14 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NutriStock.Application.Prices.Commands;
 
 namespace NutriStock.WebAPI.Controllers;
 
+// Faz 0: scraper ağır bir iş başlatır — yalnız Admin tetikleyebilir.
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin")]
 public class PricesController : ControllerBase
 {
     private readonly IMediator _mediator;

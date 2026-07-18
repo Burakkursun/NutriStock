@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NutriStock.Application.Transactions.Commands;
 
@@ -16,6 +17,7 @@ public class TransactionsController : ControllerBase
     }
 
     [HttpPost("out")]
+    [Authorize(Policy = "CanOperate")]
     public async Task<IActionResult> WithdrawStock([FromBody] WithdrawStockCommand command)
     {
         var result = await _mediator.Send(command);

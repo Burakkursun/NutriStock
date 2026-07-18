@@ -1,0 +1,11 @@
+{
+  // Kopyala → "appsettings.Local.json" olarak kaydet → değerleri doldur.
+  // appsettings.Local.json gitignore'dadır; sırlar asla commit'lenmez.
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Database=NutriStock_Industrial;Username=postgres;Password=BURAYA_DB_PAROLASI"
+  },
+  "Jwt": {
+    // En az 32 karakter, rastgele. Üretmek için: openssl rand -base64 48
+    "Key": "BURAYA_RASTGELE_EN_AZ_32_KARAKTER_ANAHTAR"
+  }
+}

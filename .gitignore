@@ -11,3 +11,11 @@ node_modules/
 # Senin yedeklerin (Bunları da yüklemeyelim)
 app_yedek/
 app_yedek2/
+
+# Faz 0 — makineye özel sırlar (DB parolası, JWT anahtarı)
+appsettings.Local.json
+
+# Faz 1 — veritabanı yedekleri repoya girmez (off-site kopyalanır)
+tools/backups/
+# Kisisel tez belgeleri (repoya girmez)
+*.docx

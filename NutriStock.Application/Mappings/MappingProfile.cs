@@ -59,6 +59,11 @@ public class MappingProfile : Profile
                     : 0))
 
             // Enum -> string for JSON friendliness
-            .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => src.Unit.ToString()));
+            .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => src.Unit.ToString()))
+
+            // Faz 1 (Sprint 1C): fotoğraf var mı? İstemci true görünce
+            // GET /api/Inventory/{id}/image çağırır.
+            .ForMember(dest => dest.HasImage, opt => opt.MapFrom(src =>
+                src.ImageFileName != null && src.ImageFileName != ""));
     }
 }

@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/node_modules/
+nutristock-web/dist/
+**/.vs/
+**/.git/
+**/App_Data/
+tools/backups/
+*.docx
+appsettings.Local.json
+**/*.user

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, apiErrorMessage } from '../lib/api'
 import { unitLabel } from '../lib/units'
-import { PageHeader, Card, ErrorBanner } from '../components/ui'
+import { PageHeader, ErrorBanner } from '../components/ui'
 
 // ─────────────────────────────────────────────────────────────────
 // Parti / SKT Raporu (Faz 4F) — GET /api/Reports/expiry.

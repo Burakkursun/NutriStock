@@ -19,3 +19,6 @@ appsettings.Local.json
 tools/backups/
 # Kisisel tez belgeleri (repoya girmez)
 *.docx
+
+# Web build ciktisi
+nutristock-web/dist/

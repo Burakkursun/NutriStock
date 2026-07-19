@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    name: Backend (.NET 8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore NutriStock.sln
+      - run: dotnet build NutriStock.sln --no-restore -c Release
+
+  web:
+    name: Web Paneli (React + Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nutristock-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: nutristock-web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  docker:
+    name: Docker imajları build
+    runs-on: ubuntu-latest
+    needs: [ backend, web ]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nutristock-api:ci .
+      - run: docker build -t nutristock-web:ci ./nutristock-web

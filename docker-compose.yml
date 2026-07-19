@@ -1,0 +1,48 @@
+# ── NutriStock — tam yığın (PostgreSQL + Backend API + Web Paneli) ──
+# Çalıştır:  DB_PASSWORD=... JWT_KEY=... docker compose up -d --build
+# Web:  http://localhost:8080   ·   API:  http://localhost:5175
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: NutriStock_Industrial
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-nutristock_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: http://+:5175
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=NutriStock_Industrial;Username=postgres;Password=${DB_PASSWORD:-nutristock_dev}"
+      # ZORUNLU: en az 32 karakter rastgele. Üret: openssl rand -base64 48
+      Jwt__Key: "${JWT_KEY:?JWT_KEY ortam degiskeni gerekli}"
+    ports:
+      - "5175:5175"
+
+  web:
+    build:
+      context: ./nutristock-web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
